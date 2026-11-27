@@ -54,7 +54,7 @@ The download buttons link straight to the matching release asset (`*setup.exe`, 
 
 ### Optional: deploy immediately after a release
 
-The three-hourly schedule is enough for most cases. To update the site the moment a release is published, add a step to an app's release workflow (or Jenkins job) using a fine-grained token with *Contents: read & write* on this repository (stored as secret `WEBSITE_DISPATCH_TOKEN`):
+The three-hourly schedule is enough for most cases. To update the site the moment a release is published, add a step to an app's release workflow using a fine-grained token with *Contents: read & write* on this repository (stored as secret `WEBSITE_DISPATCH_TOKEN`):
 
 ```yaml
 - name: Update website

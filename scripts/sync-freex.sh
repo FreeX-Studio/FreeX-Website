@@ -69,6 +69,7 @@ for key in "${!REPOS[@]}"; do
     } end')"
   out="$(jq --arg k "$key" --argjson v "$entry" '. + {($k): $v}' <<<"$out")"
   echo "$repo: $(jq -r '.tag // "no release"' <<<"$entry")"
+  jq -r '.assets[]? | "    \(.name)"' <<<"$entry"
 done
 echo "$out" > "$SITE_DIR/release.json"
 

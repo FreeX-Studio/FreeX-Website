@@ -130,6 +130,17 @@
     return `${(bytes / 1048576).toLocaleString(T.locale, { maximumFractionDigits: 0 })} MB`;
   }
 
+  // Compares "v1.2.3"-style versions; returns <0, 0 or >0.
+  function compareVersions(a, b) {
+    const pa = String(a).replace(/^v/i, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    const pb = String(b).replace(/^v/i, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+
   async function initReleases() {
     if (!document.querySelector("[data-repo], [data-release-status]")) return;
     let releases = null;
@@ -148,6 +159,14 @@
       const version = r.tag.replace(/^v/i, "");
       el.textContent = T.version(version, r.published_at ? formatDate(r.published_at) : "");
     });
+
+    // Notes like "needs a server newer than X" disappear once such a server is released.
+    const serverTag = releases.server && releases.server.tag;
+    if (serverTag) {
+      document.querySelectorAll("[data-needs-server]").forEach((el) => {
+        if (compareVersions(serverTag, el.dataset.needsServer) > 0) el.hidden = true;
+      });
+    }
 
     document.querySelectorAll("[data-repo][data-asset]").forEach((link) => {
       const r = releases[link.dataset.repo];
