@@ -20,6 +20,10 @@ Which language a visitor gets:
 
 All pages carry `hreflang` alternates for search engines.
 
+## Search engines
+
+The build also writes `sitemap.xml` (home page in both languages, with `hreflang` alternates) and a `robots.txt` that points to it. Legal notice and privacy carry `noindex` and are left out. Every page sets `og:site_name` to **FreeX**, and the home page carries `WebSite` structured data (`name: FreeX`), so Google shows "FreeX" as the site name instead of the parent domain's name. After a deploy, submit `https://freex.mirranet.de/sitemap.xml` in Google Search Console and request indexing of the home page to speed this up.
+
 ## How it stays in sync
 
 Logos, screenshots and release information are **not** stored in this repository. They come from the FreeX repositories every time the site is deployed:
@@ -85,7 +89,7 @@ src/
   partials/           head (language detection), header (with DE/EN switch), footer
   static/             copied as-is: CSS, JS, font (Manrope, SIL OFL 1.1), 404, CNAME
 scripts/
-  build.py            renders src/ into site/ (en at /, de at /de/)
+  build.py            renders src/ into site/ (en at /, de at /de/), plus sitemap.xml and robots.txt
   sync-freex.sh       adds logo, screenshots and release.json from the FreeX repos
 site/                 build output, not committed
 ```

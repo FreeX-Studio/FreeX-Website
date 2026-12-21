@@ -13,6 +13,11 @@ Other placeholders:
     {{alt_href}}      the current page in the other language
     {{url:lang}}      absolute URL of the current page in a language
     {{lang_switch}}   the DE/EN switcher
+    {{site_name}}     the site's name for search engines ("FreeX")
+    {{site_url}}      absolute URL of the site root
+
+Besides the pages, the build writes sitemap.xml (with hreflang alternates)
+and robots.txt, which points search engines to it.
 
 English is the default and lives at the root, German under /de/.
 Only the standard library is used, so the build runs anywhere.
@@ -32,12 +37,17 @@ OUT = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "site")
 SITE_URL = "https://freex.mirranet.de/"
 LANGS = ("en", "de")
 
+SITE_NAME = "FreeX"
+
 # Template name -> output path per language.
 PAGES = {
     "index": {"en": "index.html", "de": "de/index.html"},
     "legal": {"en": "legal-notice.html", "de": "de/impressum.html"},
     "privacy": {"en": "privacy.html", "de": "de/datenschutz.html"},
 }
+
+# Pages listed in sitemap.xml. Legal notice and privacy carry noindex and stay out.
+SITEMAP_PAGES = ("index",)
 
 LANG_BLOCK = re.compile(r"\{\{de\}\}(.*?)\{\{en\}\}(.*?)\{\{/\}\}", re.S)
 INCLUDE = re.compile(r"\{\{>\s*([\w-]+)\s*\}\}")
@@ -90,6 +100,8 @@ def render(page: str, lang: str) -> str:
     here = PAGES[page][lang]
     other = "de" if lang == "en" else "en"
     depth = here.count("/")
+    text = text.replace("{{site_name}}", SITE_NAME)
+    text = text.replace("{{site_url}}", SITE_URL)
     text = text.replace("{{lang}}", lang)
     text = text.replace("{{base}}", "../" * depth)
     text = text.replace("{{alt_href}}", rel_link(here, PAGES[page][other]))
@@ -103,6 +115,33 @@ def render(page: str, lang: str) -> str:
     return text
 
 
+def sitemap() -> str:
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ]
+    for page in SITEMAP_PAGES:
+        alternates = [
+            f'    <xhtml:link rel="alternate" hreflang="{code}" href="{absolute_url(PAGES[page][code])}"/>'
+            for code in LANGS
+        ]
+        alternates.append(
+            f'    <xhtml:link rel="alternate" hreflang="x-default" href="{absolute_url(PAGES[page]["en"])}"/>'
+        )
+        for lang in LANGS:
+            lines.append("  <url>")
+            lines.append(f"    <loc>{absolute_url(PAGES[page][lang])}</loc>")
+            lines.extend(alternates)
+            lines.append("  </url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def robots() -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -112,7 +151,9 @@ def main() -> None:
             dest = OUT / targets[lang]
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(render(page, lang), encoding="utf-8")
-    print(f"Built {len(PAGES) * len(LANGS)} pages into {OUT.relative_to(ROOT)}/")
+    (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
+    (OUT / "robots.txt").write_text(robots(), encoding="utf-8")
+    print(f"Built {len(PAGES) * len(LANGS)} pages, sitemap.xml and robots.txt into {OUT.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":

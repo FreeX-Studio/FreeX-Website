@@ -7,7 +7,26 @@
   <meta property="og:description" content="{{de}}Ihr eigener Medienserver für Filme und Serien.{{en}}Your own media server for movies and TV shows.{{/}}">
   <meta property="og:image" content="https://freex.mirranet.de/assets/brand/social-preview.png">
   <meta property="og:url" content="{{url:{{lang}}}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="{{de}}de_DE{{en}}en_US{{/}}">
   <link rel="canonical" href="{{url:{{lang}}}}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "{{site_name}}",
+    "alternateName": ["FreeX Media Server", "FreeX Studio"],
+    "url": "{{site_url}}",
+    "inLanguage": ["en", "de"],
+    "publisher": {
+      "@type": "Organization",
+      "name": "FreeX Studio",
+      "url": "{{site_url}}",
+      "logo": "{{site_url}}assets/brand/freex-app-icon-1024.png",
+      "sameAs": ["https://github.com/FreeX-Studio"]
+    }
+  }
+  </script>
 {{> head}}
 </head>
 <body>
